@@ -7,6 +7,7 @@ import kh.com.sela.developer.basic.sela_food_app.domain.model.response.CartItemD
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.CartItemResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.CartResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.CheckoutResponse
+import kh.com.sela.developer.basic.sela_food_app.domain.model.response.DeleteCartResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.repository.CartRepository
 import retrofit2.Response
 import javax.inject.Inject
@@ -40,6 +41,15 @@ class CartRepositoryImpl @Inject constructor(
         }
         throw Exception("Failed to checkout")
     }
+
+    override suspend fun deleteItemCart(id: Int): Response<DeleteCartResponse> {
+        val response = cartService.deleteItemCart(id)
+        if (response.isSuccessful) {
+            return response
+        }
+        throw Exception("Failed to delete item from cart")
+    }
+
 
 
 }

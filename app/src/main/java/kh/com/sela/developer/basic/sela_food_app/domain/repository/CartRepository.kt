@@ -6,6 +6,7 @@ import kh.com.sela.developer.basic.sela_food_app.domain.model.response.CartItemD
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.CartItemResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.CartResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.CheckoutResponse
+import kh.com.sela.developer.basic.sela_food_app.domain.model.response.DeleteCartResponse
 import retrofit2.Response
 import retrofit2.http.Body
 
@@ -14,6 +15,7 @@ interface CartRepository {
     suspend fun getCartItems(): Response<CartResponse>
 
     suspend fun checkout(checkoutRequest: CheckoutRequest): Response<CheckoutResponse>
+    suspend fun deleteItemCart(id: Int): Response<DeleteCartResponse>
 
 
 }

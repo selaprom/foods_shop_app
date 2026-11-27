@@ -12,6 +12,7 @@ import kh.com.sela.developer.basic.sela_food_app.domain.model.response.CartItemD
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.CartResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.toDomain
 import kh.com.sela.developer.basic.sela_food_app.domain.usecase.cartusecase.CheckoutUseCase
+import kh.com.sela.developer.basic.sela_food_app.domain.usecase.cartusecase.DeleteItemCartUseCase
 import kh.com.sela.developer.basic.sela_food_app.domain.usecase.cartusecase.GetCartUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +23,6 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlin.coroutines.cancellation.CancellationException
-
 
 
 data class CartUiState(
@@ -43,8 +43,10 @@ sealed interface CartEvent {
 }
 
 @HiltViewModel
-class CartViewModel @Inject constructor(private val getCartUseCase: GetCartUseCase,
-private val checkoutUseCase: CheckoutUseCase,
+class CartViewModel @Inject constructor(
+    private val getCartUseCase: GetCartUseCase,
+    private val checkoutUseCase: CheckoutUseCase,
+    private val deleteItemCartUseCase: DeleteItemCartUseCase
 ) : ViewModel() {
 
 
@@ -82,7 +84,8 @@ private val checkoutUseCase: CheckoutUseCase,
                     else -> Log.d("CART", "other state: $result")
                 }
             }
-        }}
+        }
+    }
 
     fun increase(id: Int) = updateQty(id, +1)
     fun decrease(id: Int) = updateQty(id, -1)
@@ -92,6 +95,7 @@ private val checkoutUseCase: CheckoutUseCase,
             if (it.id == id) it.copy(quantity = (it.quantity + delta).coerceAtLeast(1)) else it
         })
     }
+
     fun checkout() {
         val s = _uiState.value
         if (s.items.isEmpty() || s.isCheckingOut) return
@@ -115,7 +119,38 @@ private val checkoutUseCase: CheckoutUseCase,
         }
     }
 
-    fun remove(id: Int) = _uiState.update { s -> s.copy(items = s.items.filterNot { it.id == id }) }
+    fun remove(id: Int) {
+        var listItem = _uiState.value.items
+        print("=========> clocking remove")
+
+        _uiState.update { s -> s.copy(items = s.items.filterNot { it.id == id }) }
+        viewModelScope.launch {
+            deleteItemCartUseCase.execute(id).collect { result ->
+                when (result) {
+                    is BaseUiState.Loading -> {
+                        print("=========> is Loading")
+                    }
+
+
+                    is BaseUiState.Success -> {
+                        print("=========> is Success")
+                    }
+                    is BaseUiState.Error -> {
+                        print("=========> is Error")
+                        _uiState.update { s -> s.copy(items = listItem) }
+                    }
+
+
+
+                    else -> {
+
+                    }
+
+                }
+            }
+
+        }
+    }
 
 
 }

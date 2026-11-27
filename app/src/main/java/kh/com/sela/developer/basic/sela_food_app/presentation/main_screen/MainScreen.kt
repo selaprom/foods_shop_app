@@ -26,6 +26,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,8 +52,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kh.com.sela.developer.basic.sela_food_app.R
 import kh.com.sela.developer.basic.sela_food_app.Util.rememberBottomBarVisibility
+import kh.com.sela.developer.basic.sela_food_app.data.base.BaseUiState
+import kh.com.sela.developer.basic.sela_food_app.domain.model.response.CartResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.ProductDto
 import kh.com.sela.developer.basic.sela_food_app.presentation.cart_screen.ScreenCart
 import kh.com.sela.developer.basic.sela_food_app.presentation.components.BottomNavigationBar
@@ -67,6 +74,7 @@ fun MainScreen(
     onSearchClick: () -> Unit,
     onProductClick: (ProductDto) -> Unit,
     onLogout: () -> Unit,
+    mainVM: MainVM = viewModel()
 
 ) {
     var itemselected by rememberSaveable { mutableStateOf<String>("Home") }
@@ -77,12 +85,25 @@ fun MainScreen(
         listState = listState
     )
 
+    val badgeState by mainVM.uiState.collectAsStateWithLifecycle()
 
+    var badgeCount by remember { mutableStateOf(0) }
+
+    LaunchedEffect(Unit){
+        mainVM.getCart()
+    }
+    when(badgeState){
+        is BaseUiState.Success -> {
+            badgeCount = (badgeState as BaseUiState.Success<CartResponse>).data.data.size
+        }
+        else -> {}
+    }
 
 
     val gradient = Brush.verticalGradient(
         colors = listOf(OldGreen, OldGreen.copy(alpha = 0.6f))
     )
+
     Scaffold(
         modifier = Modifier
             .background(gradient)
@@ -137,15 +158,30 @@ fun MainScreen(
                             contentDescription = "Notifications"
                         )
                     }
+
                     IconButton(
                         onClick = {
                             onClicktoCart()
                         }
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.ShoppingCart,
-                            contentDescription = "Notifications"
-                        )
+                        BadgedBox(
+                            badge = {
+                                if (badgeCount > 0){
+                                    Badge(
+                                        containerColor = Color.Red,
+                                    ){
+                                        Text(text = badgeCount.toString())
+                                    }
+                                }
+
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ShoppingCart,
+                                contentDescription = "Notifications"
+                            )
+                        }
+
                     }
 
 

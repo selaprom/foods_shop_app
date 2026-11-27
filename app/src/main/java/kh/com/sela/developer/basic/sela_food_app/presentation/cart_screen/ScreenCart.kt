@@ -488,20 +488,21 @@ fun ItemCart(
             Surface(
                 modifier = Modifier
                     .height(107.dp)
-                    .padding(horizontal = 10.dp),
+                    .padding(all = 10.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(10.dp)
+
+                    ,verticalAlignment = Alignment.CenterVertically
                 ) {
                     AsyncImage(
                         model = itemCart.imageUrl,
                         contentDescription = null,
                         modifier = Modifier
                             .size(85.dp)
-                            .clip(RoundedCornerShape(8.dp)),
+                            .clip(RoundedCornerShape(16.dp)),
                         contentScale = ContentScale.Crop
                     )
 
