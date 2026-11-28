@@ -46,17 +46,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
 import kh.com.sela.developer.basic.sela_food_app.R
 import kh.com.sela.developer.basic.sela_food_app.Util.rememberBottomBarVisibility
 import kh.com.sela.developer.basic.sela_food_app.data.base.BaseUiState
+import kh.com.sela.developer.basic.sela_food_app.domain.model.response.AuthUser
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.CartResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.ProductDto
 import kh.com.sela.developer.basic.sela_food_app.presentation.cart_screen.ScreenCart
@@ -74,7 +78,8 @@ fun MainScreen(
     onSearchClick: () -> Unit,
     onProductClick: (ProductDto) -> Unit,
     onLogout: () -> Unit,
-    mainVM: MainVM = viewModel()
+    mainVM: MainVM = viewModel(),
+    user: AuthUser
 
 ) {
     var itemselected by rememberSaveable { mutableStateOf<String>("Home") }
@@ -87,11 +92,14 @@ fun MainScreen(
 
     val badgeState by mainVM.uiState.collectAsStateWithLifecycle()
 
+
     var badgeCount by remember { mutableStateOf(0) }
 
     LaunchedEffect(Unit){
         mainVM.getCart()
     }
+
+
     when(badgeState){
         is BaseUiState.Success -> {
             badgeCount = (badgeState as BaseUiState.Success<CartResponse>).data.data.size
@@ -130,10 +138,19 @@ fun MainScreen(
 
 
                         ) {
-                            Icon(
-                                modifier = Modifier.padding(8.dp).size(24.dp),
+                            AsyncImage(
+                                model = user.imageUrl,
 
-                                painter = painterResource(id = R.drawable.ic_person), contentDescription = null)
+                                contentDescription ="profile",
+                                modifier = Modifier.size(50.dp).clip(shape = CircleShape),
+
+                                alignment = Alignment.Center,
+                                contentScale = ContentScale.Crop,
+                                placeholder = painterResource(R.drawable.ic_person),
+                                error = painterResource(R.drawable.ic_person),
+                                fallback = painterResource(R.drawable.ic_person)
+
+                            )
                         }
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(
@@ -141,9 +158,10 @@ fun MainScreen(
                         ) {
                             Text("hello", fontSize = 17.sp)
                             Text(
-                                text = "Dara",
+                                text = user.name,
                                 style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 17.sp
                             )
 
                         }

@@ -12,4 +12,5 @@ interface AuthRepository{
     suspend fun logout(): Response<LogoutResponse>
     suspend fun register(registerRequest: RegisterRequest): Response<RegisterResponse>
 
+
 }

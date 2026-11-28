@@ -14,9 +14,13 @@ import javax.inject.Inject
 class MainVM @Inject constructor(
     private val getCartUseCase: GetCartUseCase,
 
+
     ): ViewModel() {
     private val _uiState = MutableStateFlow<BaseUiState<CartResponse>>(BaseUiState.None)
+
     val uiState = _uiState.asStateFlow()
+
+
     fun getCart() {
         viewModelScope.launch {
             getCartUseCase(Unit).collect {
@@ -24,6 +28,7 @@ class MainVM @Inject constructor(
             }
         }
     }
+
 
 
 }

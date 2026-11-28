@@ -7,7 +7,9 @@ import kh.com.sela.developer.basic.sela_food_app.domain.model.response.LogoutRes
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.RegisterResponse
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 
 interface AuthApiService{
     @POST("login")
@@ -18,4 +20,6 @@ interface AuthApiService{
 
     @POST("register")
     suspend fun register(@Body registerRequest: RegisterRequest): Response<RegisterResponse>
+
+
 }

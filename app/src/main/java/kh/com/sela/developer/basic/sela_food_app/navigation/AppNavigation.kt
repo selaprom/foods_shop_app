@@ -43,7 +43,7 @@ fun AppNavigation(
             AppStartDestination.Loading -> null
             AppStartDestination.Welcome -> WelcomeRoute
             AppStartDestination.Login -> LoginRoute
-            AppStartDestination.Main -> MainScreenRoute
+           is AppStartDestination.Main -> MainScreenRoute(user = (startDestination as AppStartDestination.Main).user)
         }
 
         if (destination != null) {
@@ -111,7 +111,7 @@ fun AppNavigation(
                     onForward = { user ->
                         Log.d("NAV_DEBUG", "Login success: $user")
 
-                        backStack.add(MainScreenRoute)
+                        backStack.add(MainScreenRoute(user = user))
 
                         Log.d("NAV_DEBUG", "BackStack after login: $backStack")
                     }
@@ -125,7 +125,7 @@ fun AppNavigation(
                 )
             }
 
-            entry<MainScreenRoute> {
+            entry<MainScreenRoute> {user->
                 MainScreen(
                     onClicktoCart = {
                         backStack.add(ScreenCartRoute)
@@ -145,6 +145,7 @@ fun AppNavigation(
 
                         Log.d("NAVIGATION", "BackStack: $backStack")
                     },
+                    user = user.user
 
                 )
 

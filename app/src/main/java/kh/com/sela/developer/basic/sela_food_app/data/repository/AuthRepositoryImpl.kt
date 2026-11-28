@@ -20,6 +20,7 @@ class AuthRepositoryImpl @Inject constructor(private val authApiService: AuthApi
         if (response.isSuccessful){
             var result = response.body()?: throw Exception("Response body is null")
             tokenStore.token = result.token
+            tokenStore.user = result.user
 
             Log.d("Auth", "token save: ${!tokenStore.token.isNullOrEmpty()}")
 
@@ -57,4 +58,6 @@ class AuthRepositoryImpl @Inject constructor(private val authApiService: AuthApi
     override suspend fun register(registerRequest: RegisterRequest): Response<RegisterResponse> {
         return authApiService.register(registerRequest)
     }
+
+
 }

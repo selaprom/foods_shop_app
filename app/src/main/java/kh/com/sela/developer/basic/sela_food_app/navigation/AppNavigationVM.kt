@@ -45,12 +45,13 @@ private fun checkAppStart() {
 
         } else {
 
-            val token =
-                tokenManager.token
+            val token = tokenManager.token
+
+            val user = tokenManager.user
 
             _startDestination.value =
-                if (!token.isNullOrBlank()) {
-                    AppStartDestination.Main
+                if (!token.isNullOrBlank() && user != null) {
+                    AppStartDestination.Main(user)
                 } else {
                     AppStartDestination.Login
                 }
