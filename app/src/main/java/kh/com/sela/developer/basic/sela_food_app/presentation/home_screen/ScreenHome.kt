@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -29,9 +31,11 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -54,6 +58,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kh.com.sela.developer.basic.sela_food_app.Util.ErrorScreen
 import kh.com.sela.developer.basic.sela_food_app.Util.LoadingScreen
@@ -75,11 +80,14 @@ fun ScreenHome(
 ) {
     var showSearchSheet by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
-    var categoryType = viewModel.categoryType.collectAsState()
+    var categoryType = viewModel.categoryType.collectAsStateWithLifecycle()
 
-    val productUiState = viewModel.productUiState.collectAsState()
+    val productUiState = viewModel.productUiState.collectAsStateWithLifecycle()
 
-    var selectFavorit = viewModel.listOfselectProduct.collectAsState()
+    var selectFavorit = viewModel.listOfselectProduct.collectAsStateWithLifecycle()
+
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val query by viewModel.query.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.loadFavorites()
@@ -279,8 +287,10 @@ fun ScreenHome(
                     )
 
                     OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
+                        value = query,
+                        onValueChange = {
+                            viewModel.onQueryChange(it)
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = {
                             Text("Search anything...")
@@ -306,50 +316,82 @@ fun ScreenHome(
                         shape = RoundedCornerShape(16.dp),
                         singleLine = true
                     )
+                    when (val state = uiState) {
+                        is BaseUiState.None -> Unit
+                        is BaseUiState.Loading -> {
+                            Box(modifier = Modifier.fillMaxSize().height(350.dp)){
+                                CircularProgressIndicator(
+                                    modifier = Modifier.align(Alignment.Center)
+                                )
+                            }
 
-                    Text(
-                        text = "Recent searches",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
+
+                        }
+
+                        is BaseUiState.Success -> {
+                            Box(modifier = Modifier.fillMaxSize().height(350.dp)) {
+                                LazyColumn(
+                                    modifier = Modifier.fillMaxSize(),
+                                   // verticalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    items(state.data.data.size) {
+                                        Row(
+                                            modifier = Modifier
+                                                .height(40.dp)
+                                                .clickable(onClick = {
+                                                    onProductClick(state.data.data[it].toProductDto())
+                                                })
+                                                .fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                modifier = Modifier,
+                                                text = state.data.data[it].name)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        else -> {}
 
 
-                }
-
-
-                Surface(
-                    color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = 4.dp
-                ) {
-                    Button(
-                        onClick = {
-
-                            showSearchSheet = false
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                start = 20.dp,
-                                end = 20.dp,
-                                top = 12.dp,
-                                bottom = 16.dp
-                            )
-                            .height(52.dp),
-                        enabled = searchQuery.isNotBlank(),
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Search,
-                            contentDescription = null
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text("Search")
                     }
+
+
+//                    Surface(
+//                        color = MaterialTheme.colorScheme.surface,
+//                        shadowElevation = 4.dp
+//                    ) {
+//                        Button(
+//                            onClick = {
+//
+//                                showSearchSheet = false
+//                            },
+//                            modifier = Modifier
+//                                .fillMaxWidth()
+//                                .padding(
+//                                    start = 20.dp,
+//                                    end = 20.dp,
+//                                    top = 12.dp,
+//                                    bottom = 16.dp
+//                                )
+//                                .height(52.dp),
+//                            enabled = searchQuery.isNotBlank(),
+//                            shape = RoundedCornerShape(16.dp)
+//                        ) {
+//                            Icon(
+//                                Icons.Default.Search,
+//                                contentDescription = null
+//                            )
+//                            Spacer(Modifier.width(8.dp))
+//                            Text("Search")
+//                        }
+//                    }
                 }
             }
         }
-    }
 
 
-}
+    }}
 

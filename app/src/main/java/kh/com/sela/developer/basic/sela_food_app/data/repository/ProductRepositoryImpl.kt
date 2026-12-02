@@ -5,6 +5,7 @@ import kh.com.sela.developer.basic.sela_food_app.domain.model.request.DeleteFavo
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.ApiResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.ProductByCategoryResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.ProductDto
+import kh.com.sela.developer.basic.sela_food_app.domain.model.response.SearchProductResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.ToggleFavoriteResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.repository.ProductRepository
 import kh.com.sela.developer.basic.sela_food_app.domain.usecase.favoriteusecase.DeleteFavoriteUseCase
@@ -26,6 +27,11 @@ class ProductRepositoryImpl @Inject constructor(private val productApiService: P
         userIdProductId: DeleteFavoriteParams
     ): Response<ToggleFavoriteResponse> {
         return productApiService.toggleFavorite(userIdProductId)
+    }
+
+    override suspend fun searchProducts(query: String): Response<SearchProductResponse> {
+       return productApiService.searchProducts(query)
+
     }
 
 }

@@ -4,6 +4,7 @@ import kh.com.sela.developer.basic.sela_food_app.domain.model.request.DeleteFavo
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.ApiResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.ProductByCategoryResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.ProductDto
+import kh.com.sela.developer.basic.sela_food_app.domain.model.response.SearchProductResponse
 import kh.com.sela.developer.basic.sela_food_app.domain.model.response.ToggleFavoriteResponse
 import retrofit2.http.GET
 import retrofit2.Response
@@ -22,4 +23,9 @@ interface ProductApiService {
     suspend fun toggleFavorite(
         @Body params: DeleteFavoriteParams
     ): Response<ToggleFavoriteResponse>
+
+    @GET("products/search/{query}")
+    suspend fun searchProducts(
+        @Path("query") query: String
+    ): Response<SearchProductResponse>
 }
